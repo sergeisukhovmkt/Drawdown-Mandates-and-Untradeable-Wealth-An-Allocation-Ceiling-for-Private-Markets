@@ -1,0 +1,874 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\title{\bf Drawdown-Constrained Growth under a Capital-Call Overlay:\\
+Mathematical and Computational Foundation}
+\author{Working notes}
+\date{}
+\begin{document}\maketitle
+
+\begin{abstract}
+\noindent We embed an exogenous, undiversifiable liability stream --- private-market
+capital calls --- into the Grossman--Zhou (1993) drawdown-constrained growth problem.
+The liability is a compound Poisson process whose \emph{proportional} severity is
+state-dependent by pure arithmetic: the dollar call is fixed at the high-water mark
+while the liquid book shrinks. Four results follow. (i) The Grossman--Zhou stationary
+law is exact and parameter-free, which makes the induced breach hazard
+$\lambda c/d$ --- \emph{independent of the manager's drift and volatility}. (ii) No
+policy in the admissible class attains both positive long-run growth and zero breach
+hazard: tightening the internal drawdown budget does not buy safety, it creates an
+absorbing trap. (iii) Joint sustainability of a mandate and a commitment programme is
+governed by a single dimensionless ratio $\Omega=2\lambda c/(dS^2)$, with a numerically
+located viability threshold $\Omega^\ast\approx3.1$. (iv) A two-parameter rule
+(Grossman--Zhou above the floor, constant exposure below it) recovers most of the lost
+growth. We state what is proved, what is numerical, and what remains open.
+\end{abstract}
+
+\part*{Part I. The one-dimensional reduction}
+\section{Model}
+Work in units of the riskless asset, so $r=0$ without loss of generality; the
+Grossman--Zhou floor then grows at the riskless rate as in the original paper. Let
+$X_t$ be the \emph{liquid} book, $M_t=\sup_{s\le t}X_s$, $z_t=X_t/M_t$,
+$D_t=1-z_t$, and $\alpha=1-d$ for a mandate budget $d$. With $\pi_t$ the risky weight,
+\[
+dX_t=X_t\pi_t\bigl(\theta\,dt+\sigma\,dW_t\bigr)-dL_t,\qquad
+L_t=c\,M_{t}\,N_t,\quad N\sim\mathrm{Poisson}(\lambda(z)).
+\]
+Each call withdraws a fixed fraction $c$ of the \emph{peak} book, because commitments
+are sized at the high-water mark. Hence
+
+\begin{equation}\label{eq:shift}
+z\;\longmapsto\;z-c,\qquad\text{while the proportional severity is }\;
+\beta(z)=\frac{c}{z}=\frac{c}{1-D}.
+\end{equation}
+
+Equation \eqref{eq:shift} is the whole modelling content and it is arithmetic, not a
+behavioural assumption: a fixed dollar call is a growing fraction of a shrinking book.
+This is the ``denominator effect'' of family-office practice in its minimal form.
+We write $S=\theta/\sigma$ for the Sharpe ratio, $\pi_K=\theta/\sigma^2$,
+$g_K=\theta^2/(2\sigma^2)=S^2/2$.
+
+\paragraph{Accounting convention.} The mandate is measured on the NAV of the liquid
+book, \emph{not} adjusted for contributions. This is the documented practice (IPS
+thresholds are stated against custodial NAV peaks) and it is the operative constraint
+because it is what triggers de-risking. Under a contribution-adjusted high-water mark
+the jump in \eqref{eq:shift} would vanish. This is the single most important modelling
+caveat and is revisited in \S\ref{sec:open}.
+
+\section{The Grossman--Zhou baseline, in ergodic form}
+Maximise $\lim_T T^{-1}\mathbb{E}[\log X_T]$ subject to $D_t\le d$, $\lambda=0$.
+With $y=\log z$ the ergodic HJB on $[\log\alpha,0]$ with Neumann condition $v'(0)=0$
+reduces, after substituting $h=1+v'$ and $\rho=h/(h-h')$, to
+$h\left[r+\tfrac{k}{2}\rho\right]=g$ with $k=\theta^2/\sigma^2$, i.e. to the logistic
+equation $h'=h\bigl(1-\tfrac{k}{2g}h\bigr)$. Matching the inaccessibility of the
+barrier fixes the constant:
+
+\begin{proposition}[Baseline]\label{prop:gz}
+\[
+\pi^\star(D)=\pi_K\,\frac{d-D}{1-D},\qquad
+u(z)=-\log z+d\log\frac{z-\alpha}{d},\qquad
+g^\star=d\,g_K=\tfrac12 d\,S^2 .
+\]
+\end{proposition}
+The growth rate is exactly the drawdown budget times the Kelly rate. Near the barrier
+$\pi^\star\approx\pi_K(d-D)/(1-d)$, recovering the linear rule as the leading-order
+near-barrier optimum.
+
+\begin{proposition}[Exact stationary law]\label{prop:stat}
+Under $\pi^\star$, $s_t=z_t-\alpha$ is a geometric Brownian motion reflected at $s=d$,
+so $w=\log(d/s)$ is a reflected Brownian motion with drift $-g_K$ and variance
+$\theta^2/\sigma^2$. Hence
+\[
+w\sim\mathrm{Exp}(1),\qquad\text{equivalently}\qquad z-\alpha\sim U(0,d),
+\qquad \mathbb{E}[D]=d/2,
+\]
+\textbf{for every $(\theta,\sigma,d)$.} The stationary law is parameter-free.
+\end{proposition}
+
+\emph{Numerical check.} A Markov-chain discretisation gives
+$\mathbb{P}(z-\alpha<c)\to c/d$ as $\Delta z\downarrow0$ at first order
+($0.1253,0.1149,0.1086,0.1048,0.1027,0.1015$ for $\Delta z$ halved six times, against
+the exact $0.1000$), and $\mathbb{E}[w]$, $\mathrm{Var}[w]$ both $\to1$.
+
+\section{Breach hazard}
+A call breaches the mandate iff it lands the state below $\alpha$, i.e. iff
+$D>d-c$ on arrival. Proposition \ref{prop:stat} evaluates that probability in closed
+form.
+
+\begin{proposition}[Hazard]\label{prop:hazard}
+Under the Grossman--Zhou rule the mandate-breach hazard is, to leading order in
+$\lambda$,
+\[
+\boxed{\;h=\lambda\,\frac{c}{d}\;}
+\]
+independent of $\theta$ and $\sigma$. More generally, running the rule against an
+internal budget $d_i$, $h=\lambda\bigl(1-(d-c)/d_i\bigr)^+$, so a target hazard
+$\varepsilon$ requires $d_i=(d-c)/(1-\varepsilon/\lambda)$ and, since growth is
+$d_i g_K$, the commitment programme costs the fraction $c/d$ of growth as
+$\varepsilon\downarrow0$.
+\end{proposition}
+
+\emph{Skill does not buy mandate safety.} Across $S\in\{0.30,0.31,0.40,0.40\}$ the
+computed hazard varies by under $5\%$ (grid noise), confirming the independence.
+
+\emph{Finite $\lambda$.} The formula is a lower bound. Solving for the mean time to
+first breach under the full jump dynamics (Table \ref{tab:haz}) gives ratios to
+$\lambda c/d$ rising from $1.06$ at a $0.03\%$/yr drain to $1.71$ at $6\%$/yr:
+calls push the state toward the barrier, so the jump-free law understates residence
+near it.
+
+\begin{table}[t]\centering\small
+\caption{Exact breach hazard vs.\ $\lambda c/d$. $d=15\%$.}\label{tab:haz}
+\begin{tabular}{rrrrrrr}\toprule
+$\lambda$&$c$&drain \%/yr&$\mathbb{E}[\tau]$ yr&hazard&$\lambda c/d$&ratio\\\midrule
+0.05&0.005&0.03&564.3&0.0018&0.0017&1.06\\
+0.50&0.015&0.75&13.9&0.0718&0.0500&1.44\\
+1.00&0.015&1.50&6.46&0.1547&0.1000&1.55\\
+2.00&0.015&3.00&3.05&0.3280&0.2000&1.64\\
+2.00&0.030&6.00&1.59&0.6304&0.4000&1.58\\
+4.00&0.030&12.0&0.78&1.2860&0.8000&1.61\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Two impossibility results}
+\begin{theorem}[No a.s.\ mandate]\label{thm:imposs}
+For any admissible $\pi\ge0$ and any $\delta>0$, $\mathbb{P}(D_t>d\text{ for some }t)>0$;
+indeed a breach occurs almost surely in finite time. Even $\pi\equiv0$ leaves $X$
+constant between calls, so $n$ calls with $nc>d$ --- an event of positive probability in
+any window --- breach the mandate.
+\end{theorem}
+Consequently an IPS clause of the form ``maximum drawdown shall not exceed $d$'' is
+\emph{vacuous} for any office holding undrawn commitments: it cannot be met by any
+investment policy. The mandate must be probabilistic.
+
+\begin{theorem}[Conservatism trap]\label{thm:trap}
+Run the rule against an internal budget $d_i<d$. A call from
+$z\in[\,1-d_i,\;1-d_i+c)$ lands in $[\alpha,1-d_i)$, where $\pi=0$: wealth is frozen
+and every subsequent call ratchets it down. The trap window has width $d-d_i>0$, so
+absorption occurs a.s. Only $d_i=d$ leaves no window --- and then the same event is
+labelled a mandate breach.
+\end{theorem}
+Numerically (Table \ref{tab:trap}) the expected time to absorption is $1.1$--$3.0$
+years for $d_i\in[5\%,15\%)$ at a $3\%$/yr drain. \textbf{Tightening the internal
+budget does not reduce breach risk; it converts it into a certain zero-growth ratchet.}
+The practitioner instinct is exactly inverted.
+
+\begin{table}[t]\centering\small
+\caption{Conservatism trap. $d=15\%$, $c=1.5\%$, $\lambda=2$.}\label{tab:trap}
+\begin{tabular}{rrrr}\toprule
+$d_i$&trap window $d-d_i$&$\mathbb{E}$[yr to absorption]&growth if no trap\\\midrule
+5.0\%&10.0\%&1.13&0.24\%\\
+10.0\%&5.0\%&2.06&0.49\%\\
+13.5\%&1.5\%&2.75&0.66\%\\
+14.99\%&0.01\%&3.05&0.73\%\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Sustainability: one dimensionless number}
+Theorem \ref{thm:trap} forces a rule with strictly positive exposure below the floor.
+Whether \emph{any} such rule works is a balance between what the mandate permits the
+book to earn, $d\,g_K=\tfrac12 dS^2$, and what the programme drains, $\lambda c$.
+Define
+\[
+\boxed{\;\Omega=\frac{2\lambda c}{d\,S^{2}}\;}\qquad\Longleftrightarrow\qquad
+S_{\text{req}}=\sqrt{\frac{2\lambda c}{d}} .
+\]
+With $d=15\%$ and a $3\%$/yr drain, $S_{\text{req}}=0.63$ --- roughly twice the Sharpe
+ratio of a diversified liquid sleeve. Adding a forced-restructuring cost at a
+catastrophic level ($D_{\text{ruin}}=35\%$, cost $-\log0.8$) and optimising the
+recovery exposure, net growth crosses zero at $\Omega^\ast\approx3.1$
+(Table \ref{tab:omega}). Even at $\Omega=1$ the programme consumes $37\%$ of the
+mandate-constrained growth budget. The base calibration sits at $\Omega\approx4.1$.
+
+\begin{table}[t]\centering\small
+\caption{Best attainable net growth vs.\ $\Omega$ (calibration $S=0.31$, $d=15\%$,
+$\lambda=2$).}\label{tab:omega}
+\begin{tabular}{rrrr}\toprule
+$\Omega$&drain \%/yr&$\pi_{\rm rec}^\ast$&net growth \%/yr\\\midrule
+1.0&0.73&0.25&$+0.461$\\
+2.0&1.46&0.35&$+0.321$\\
+3.0&2.20&0.45&$+0.048$\\
+3.5&2.56&0.50&$-0.113$\\
+4.1&3.00&0.50&$-0.317$\\
+6.0&4.39&0.60&$-1.033$\\\bottomrule
+\end{tabular}\end{table}
+
+\section{A rule that works: DDR-R}
+Restrict to the two-parameter class
+\[
+\pi(D)=\begin{cases}\pi_K\dfrac{d-D}{1-D},&D\le d,\\[4pt]
+\pi_{\rm rec},&D>d,\end{cases}
+\]
+i.e.\ Grossman--Zhou above the floor and a flat recovery exposure below it. On a
+sustainable calibration ($S=0.5$, $c=0.5\%$, $\lambda=2$, $\Omega=0.53$) the sweep in
+Table \ref{tab:rec} gives: $\pi_{\rm rec}=0$ (the textbook rule) yields $0.17\%$/yr and
+$57\%$ of time in breach; $\pi_{\rm rec}\approx0.25$ maximises growth at $1.00\%$/yr
+--- a sixfold improvement --- and $\pi_{\rm rec}\approx0.50$ gives up $16\%$ of that
+growth to cut time-in-breach from $50\%$ to $21\%$. The maximiser sits close to
+$\pi_K d$, the at-peak Grossman--Zhou exposure:
+
+\begin{quote}\itshape
+Hold below the floor roughly the exposure the rule prescribes at the high-water mark.
+Do not let the rule decay to zero.
+\end{quote}
+
+\begin{table}[t]\centering\small
+\caption{Recovery frontier, $S=0.5$, $d=15\%$, $c=0.5\%$, $\lambda=2$.
+$\pi_Kd=0.469$.}\label{tab:rec}
+\begin{tabular}{rrrr}\toprule
+$\pi_{\rm rec}$&net growth \%/yr&time in breach&$\mathbb{E}[D]$\\\midrule
+0.00&0.166&57.1\%&17.5\%\\
+0.15&0.879&70.1\%&19.1\%\\
+0.25&\bf 0.995&50.0\%&17.3\%\\
+0.50&0.840&21.3\%&15.2\%\\
+1.00&0.552&6.8\%&13.6\%\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig1_policy_stationary.png}\\[2pt]
+\includegraphics[width=\textwidth]{fig2_hazard_trap.png}\\[2pt]
+\includegraphics[width=\textwidth]{fig3_frontier_omega.png}
+\caption{Top: feedback rules and the exact uniform stationary law. Middle: breach
+hazard against $\lambda c/d$, and the conservatism trap. Bottom: recovery frontier and
+the $\Omega$ diagram.}\end{figure}
+
+\section{Numerical scheme and validation}
+All objects are built from one Markov generator on a uniform grid in $z$ with
+$\Delta z=c/K$, so a call maps grid points to grid points exactly and the non-local
+term carries no interpolation error. The same generator is used forward (ergodic HJB
+$Au+f=g\mathbf 1$, $u(1)=0$) and adjoint ($A^\top p=0$), so growth rates and stationary
+diagnostics are mutually consistent; the residual between the two is $10^{-13}$--
+$10^{-11}$. Control is optimised node-wise directly on the discretised operator
+(Howard iteration), not through finite-difference derivatives. Validation:
+\begin{enumerate}\itemsep2pt
+\item $\lambda=0$, no constraint $\Rightarrow$ $\pi\equiv\pi_K$ to grid resolution and
+$g=g_K$ to seven digits.
+\item Penalisation continuation $\kappa\to\infty$ with $\lambda=0$ recovers
+Proposition \ref{prop:gz}: relative error in $g$ falls to $1.7\times10^{-3}$ and
+$\max|\Delta\pi|$ to $3.5\times10^{-3}$; for fixed large $\kappa$ the error decreases
+monotonically under mesh refinement.
+\item Stationary law converges to $U(0,d)$ at first order (\S3).
+\item An independent Monte Carlo (20{,}000 paths $\times$ 50 years) reproduces the PDE
+growth rate ($0.00741$ vs $0.00736$), breach rate ($0.190$ vs $0.197$/yr) and
+$\mathbb{E}[D]$ ($7.33\%$ vs $7.45\%$).
+\end{enumerate}
+
+\section{What is open}\label{sec:open}
+\begin{enumerate}\itemsep3pt
+\item \textbf{The accounting objection, and it is the serious one.} A capital call is a
+transfer, not a loss. Under a contribution-adjusted high-water mark the jump
+\eqref{eq:shift} disappears and so does every result above. The defence is empirical
+(NAV-based mandates are what offices actually operate) but the robust formulation is
+two-dimensional: total wealth $W=X+Y$ with $Y$ illiquid, stale-marked and untradeable,
+a drawdown mandate on $W$, and only $\pi X/W$ controllable. State
+$(W/M_W,\;X/W)$. This is the version a referee will demand and it is the main piece of
+unfinished mathematics.
+\item \textbf{The soft-mandate HJB is ill-posed.} Replacing the hard constraint by a
+bounded penalty $\kappa(D-d)^+$ makes the ergodic-log optimum \emph{increasing} in
+drawdown --- gambling for resurrection --- because log reward is monotone in $\pi$ on
+$[0,\pi_{\max}]$ when $\pi_{\max}<\pi_K$ and a linear penalty is first-order in the
+drift. Any well-posed soft version needs a convex drawdown cost, CRRA with $\gamma>1$,
+or the two-dimensional state above. The numbers in \S6 use the hard-constraint class
+precisely to avoid this.
+\item \textbf{Finite commitment stock.} $\lambda$ is treated as stationary (a rolling
+re-up programme). A finite undrawn balance adds a third state variable and would soften
+Theorem \ref{thm:trap}.
+\item \textbf{Intensity channel.} Only the severity channel is used. Letting
+$\lambda$ rise with $D$ (calls cluster in stress, distributions dry up) is implemented
+but not calibrated; it needs LP cash-flow data and is a separate empirical paper.
+\item \textbf{Rigour gaps.} Proposition \ref{prop:gz} is verified rather than proved
+via a verification theorem with a transversality argument; Theorem \ref{thm:trap} is
+proved for constant $c$ and needs restating for a call-size distribution.
+\end{enumerate}
+
+\section*{What is publishable as it stands}
+Propositions \ref{prop:gz}--\ref{prop:hazard} and Theorems \ref{thm:imposs}--
+\ref{thm:trap} are self-contained, provable and, as far as the drawdown-control
+literature goes (Grossman--Zhou 1993; Cvitani\'c--Karatzas 1995; Chekhlov--Uryasev--
+Zabarankin 2005; Cherny--Ob\l\'oj 2013; Angoshtari--Bayraktar--Young 2019), new: that
+literature has no exogenous liability stream, and the private-equity pacing literature
+has liabilities but no optimal feedback control. $\Omega$ and $S_{\rm req}$ are
+immediately usable diagnostics. What should \emph{not} be claimed is a closed-form
+optimal policy for the jump problem, or an empirical calibration of the call process.
+
+
+\newpage
+\part*{Part II. The two-dimensional formulation}
+\addcontentsline{toc}{part}{Part II}
+
+\section{Why the one-dimensional model had to be replaced}
+Part I modelled a capital call as a downward jump in the drawdown state. The
+objection is decisive: a call is a \emph{transfer}, not a loss. We now carry the
+illiquid sleeve explicitly, and the objection dissolves --- the transfer cancels
+in total wealth. What survives, and is far stronger, is that the sleeve
+\emph{cannot be sold}.
+
+Let $W=X+Y$ with $X$ liquid and controllable at weight $\pi\in[0,\pi_{\max}]$
+(no shorting) and $Y$ private markets, untradeable:
+\[
+dX=X\pi(\theta dt+\sigma dB)+\delta(z)Y\,dt-dL,\qquad
+dY=Y(\theta_Y dt+\sigma_Y dB_Y)-\delta(z)Y\,dt+dL,
+\]
+\[
+dW=X\pi(\theta dt+\sigma dB)+Y(\theta_Y dt+\sigma_Y dB_Y).
+\]
+$dL$ cancels in $dW$. With $z=W/M$, $M=\sup_{s\le t}W_s$, $x=X/W$, a call moves
+$x\mapsto x-c/z$ and leaves $z$ untouched. \textbf{Nothing below depends on any
+accounting convention.}
+
+\section{The reparametrisation that closes the model}
+Set
+\[
+u=x\pi\sigma\in[0,u_{\max}],\qquad v=(1-x)\sigma_Y,\qquad
+S=\theta/\sigma,\quad S_Y=\theta_Y/\sigma_Y .
+\]
+$u$ is the controllable volatility contribution and $v$ the uncontrollable one.
+Then
+\[
+g(u)=uS+vS_Y-\tfrac12\bigl(u^2+2\rho uv+v^2\bigr),\qquad
+\Sigma^2(u)=u^2+2\rho uv+v^2\;\ge\;v^2\ \ (\rho\ge0).
+\]
+
+\begin{theorem}[Loss of controllability]\label{thm:ctrl}
+If $v>0$ then $\inf_{u\ge0}\Sigma(u)=v>0$: no admissible control drives the
+diffusion coefficient of $\log W$ to zero. Consequently the Grossman--Zhou floor
+is accessible and $\mathbb P(D_t>d\ \text{for some }t)=1$ for every admissible
+policy. The mandate fails not because of jumps but because part of the book
+cannot be sold.
+\end{theorem}
+This is Part I's impossibility theorem with the accounting assumption removed.
+The HJB shows it directly: repeating the reduction of Part I with
+$q=u+\rho v$ gives $q=S\,h/(h-h')$ and
+$h\bigl[\tfrac12 Sq+v(S_Y-\rho S)-S\tau^2/(2q)\bigr]=G$, $\tau^2=v^2(1-\rho^2)$;
+inaccessibility of the barrier would require $\Sigma\to0$, which $\Sigma^2\ge v^2$
+forbids.
+
+\section{The drawdown exponent}
+For constant $(u,v)$, $\log(M/W)$ is a reflected Brownian motion with drift $-g$
+and variance $\Sigma^2$, hence $\mathrm{Exp}(\eta)$ with $\eta=2g/\Sigma^2$, so
+
+\begin{proposition}\label{prop:eta}
+$\mathbb P(D>d)=(1-d)^{\eta}$ exactly, with
+$\eta=2(uS+vS_Y)/\Sigma^2(u)-1$. For a purely liquid book at fractional Kelly
+$f$, $\eta=2/f-1$; at full Kelly $\eta=1$ and $z\sim U(0,1)$.
+\end{proposition}
+
+\begin{theorem}[Achievability ceiling]\label{thm:ceiling}
+Let $\Delta=\sqrt{S^2-2\rho SS_Y+S_Y^2}$, $k=\bigl((\Delta-S_Y)/S\bigr)^+$ and
+\[
+A=\frac{2(kS+S_Y)}{k^2+2\rho k+1}\qquad\bigl(A=2S_Y\ \text{when }k=0\bigr).
+\]
+Then the maximum attainable exponent is \emph{exactly linear in $1/v$}:
+\[
+\boxed{\ \eta^\ast(v)=\frac{A}{v}-1=\frac{A}{(1-x)\sigma_Y}-1\ }
+\]
+attained at $u^\ast=kv$. Since the stationary density of $w=\log(M/W)$ is
+$p(w)\propto\Sigma^{-2}(w)\exp\{-\int_0^w\eta(s)ds\}$ and $\eta(s)\le\eta^\ast$
+pointwise, no state-dependent feedback attains a faster tail decay:
+$\mathbb P(D>d)\ge(1-d)^{\eta^\ast}$.
+\end{theorem}
+\emph{Numerical check.} At $v=0.0625$, $\eta^\ast=8.604$ and the ceiling is
+$0.2470$. Five feedback families give $0.2470$ (constant $u^\ast$), $0.2471$
+($u\equiv0$), $0.2497$, $0.2673$, $0.5211$ (Grossman--Zhou shape), $0.5792$
+($u\equiv u_{\max}$). Nothing beats the ceiling. Monte Carlo reproduces
+Proposition \ref{prop:eta} once the discrete-monitoring bias is corrected
+(0.2427 at 16{,}128 steps/yr against a Broadie--Glasserman--Kou corrected 0.2466).
+
+\section{The number that matters}
+Inverting Theorem \ref{thm:ceiling} at a breach tolerance $\varepsilon$ gives the
+required exponent $\eta_{\rm req}=\log\varepsilon/\log(1-d)$ and
+
+\begin{equation}\label{eq:ceiling}
+\boxed{\ (1-x)_{\max}=\frac{A}{\sigma_Y\bigl(1+\log\varepsilon/\log(1-d)\bigr)}\ }
+\end{equation}
+
+\noindent
+Base calibration ($S=0.31$, $\theta_Y=7.5\%$, $\sigma_Y=25\%$, $\rho=0.5$,
+$d=15\%$, $\varepsilon=5\%$): $A=0.600$, $\eta_{\rm req}=18.4$, and
+\[
+(1-x)_{\max}=12.4\%.
+\]
+Family offices hold $27$--$30\%$. At $25\%$ the \emph{best attainable} breach
+probability is $24.7\%$, and the liquid sleeve must run $\pi=1.1\%$ --- that is,
+essentially all cash --- merely to attain it (Table \ref{tab:eta}).
+
+\begin{table}[t]\centering\small
+\caption{Best attainable outcome vs.\ private-markets share, $d=15\%$.
+$\pi$ is the liquid risky weight at the optimum.}\label{tab:eta}
+\begin{tabular}{rrrrr|rr}\toprule
+&\multicolumn{4}{c|}{true $\sigma_Y=25\%$}&\multicolumn{2}{c}{as reported ($a=0.6$)}\\
+$1-x$&$\eta^\ast$&$P(D>d)$&$\pi$&growth&$\eta^\ast$&$P(D>d)$\\\midrule
+10\%&23.01&2.4\%&0.4\%&0.73\%&95.0&$0.0\%$\\
+15\%&15.01&8.7\%&0.6\%&1.08\%&63.0&$0.0\%$\\
+20\%&11.01&16.7\%&0.8\%&1.40\%&47.0&0.05\%\\
+25\%&8.60&24.7\%&1.1\%&1.72\%&37.4&0.23\%\\
+30\%&7.00&32.0\%&1.4\%&2.01\%&31.0&0.65\%\\
+40\%&5.00&44.4\%&2.2\%&2.55\%&23.0&2.38\%\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Appraisal smoothing, and why the industry lands where it does}
+Under the Geltner AR(1) model with inertia $a$, the reported series has
+volatility $\sigma_Y^{\rm obs}=\sigma_Y\varphi$, $\varphi=\sqrt{(1-a)/(1+a)}$,
+and hence an apparent Sharpe ratio $S_Y/\varphi$. Substituting into
+\eqref{eq:ceiling}:
+
+\begin{proposition}[Smoothing wedge]\label{prop:wedge}
+When $k=0$ under both views, $A^{\rm obs}/A=1/\varphi$ and
+\[
+\frac{(1-x)^{\rm obs}_{\max}}{(1-x)_{\max}}
+=\frac{A^{\rm obs}}{A}\cdot\frac{\sigma_Y}{\sigma_Y^{\rm obs}}
+=\frac{1}{\varphi^{2}}=\frac{1+a}{1-a},
+\]
+independent of $d$ and of $\varepsilon$.
+\end{proposition}
+At $a=0.6$ the factor is exactly $4$ (numerically $3.998$; the $0.05\%$ gap is
+the small $k>0$ correction under the true view), and it is constant across all
+sixteen $(d,\varepsilon)$ cells computed. So an office using appraisal-based
+volatility believes it may hold $49\%$ in private markets when the true ceiling
+is $12.4\%$ --- and it lands on $27$--$30\%$, comfortably inside its perceived
+budget and more than twice its real one. \textbf{The observed over-allocation is
+the exact numerical consequence of $a\approx0.6$.}
+
+\section{The procyclical squeeze}
+Calls drain the liquid share at $\lambda c/z$ and distributions replenish it at
+$\delta(z)(1-x)$, giving the equilibrium share
+$(1-x)^{\rm eq}=\lambda c/(z\,\delta(z))$. With $\delta(z)=\delta_0z^{m}$ the
+share widens as the drawdown deepens: at $d=15\%$ and a $3\%$/yr drain,
+$P(D>d)$ rises from $16.7\%$ at the peak to $22.4\%$ ($m=0$), $42.5\%$ ($m=3$)
+or $62.9\%$ ($m=6$) at $D=15\%$. Beyond $D\approx25\%$ with $m=6$ the equilibrium
+share exceeds unity: distributions no longer fund the calls at all, $\eta<0$, and
+no stationary law exists --- the book is transient downward. This is the
+denominator effect with an explicit threshold.
+
+\section{Coupling: is the frozen-$x$ formula safe to use?}
+A full coupled simulation ($4{,}000$ paths, $120$ years, daily, correlated
+sleeves, stochastic calls and distributions, $\pi$ set to the frozen-$x$
+optimum) gives $P(D>d)=0.457$ at a mean share of $31\%$, against $0.336$ from
+\eqref{eq:ceiling} evaluated at the mean share --- a ratio of $1.36$. With
+procyclical distributions ($m=3$) the ratio is $0.97$. Because $P$ is convex in
+the share, the closed form evaluated at the mean \textbf{understates} the risk:
+it is a lower bound, which is the conservative direction for every claim above.
+
+\section{A methodological lemma}
+\begin{lemma}[Convexity is necessary]\label{lem:convex}
+If $\pi_{\max}<\pi_{\rm Kelly}$ the log reward is monotone in exposure on the
+admissible range. An ergodic objective with a penalty that is \emph{affine} in
+the mandate exceedance then has a bang-bang optimum at $\pi_{\max}$ inside the
+breach region --- risk \emph{increasing} in drawdown. A strictly convex penalty
+is necessary for an interior, risk-decreasing policy.
+\end{lemma}
+This explains a pathology encountered in Part I and, more usefully, warns against
+the natural CDaR-style linear specification: $\mathbb E[(D-d)^+]$ prices the mean
+of the drawdown, to which variance contributes only at second order.
+
+\section{What Part II settles, and what it does not}
+Settled: the accounting objection (calls cancel in $dW$); the impossibility
+result now rests only on untradeability; the ceiling \eqref{eq:ceiling} and the
+smoothing wedge $(1+a)/(1-a)$ are exact and validated three ways (closed form,
+stationary-density quadrature over five feedback families, Monte Carlo).
+
+Not settled: (i) $\eta^\ast$ is a ceiling on the tail \emph{decay rate}; the
+prefactor for state-dependent feedbacks is bounded numerically, not analytically;
+(ii) the frozen-$x$ reduction is justified by timescale separation and validated
+by simulation, not by a proved averaging theorem --- the full two-dimensional HJB
+with the cross-derivative term remains to be solved on a monotone scheme;
+(iii) $\sigma_Y$ and $\rho$ are the inputs everything hinges on and both are
+estimated from the smoothed series in practice, so an unsmoothing procedure with
+uncertainty bands should accompany any application; (iv) stale marking is treated
+as a measurement error on the input, not as a state variable --- an office whose
+mandate is enforced on the smoothed mark is solving a different, and
+systematically under-de-risked, problem.
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig4_2d.png}
+\caption{Part II. Left: minimum attainable breach probability against the
+private-markets share, true versus appraisal-smoothed inputs; the shaded band is
+the observed 27--30\%% allocation. Centre: the allocation ceiling
+\eqref{eq:ceiling}. Right: the procyclical squeeze.}\end{figure}
+
+
+\part*{Part III. Verification of the ceiling}
+
+\section{The claim that had to be tested}
+Part II asserted that $\eta^\ast(v)=A/v-1$ bounds the drawdown exponent for
+\emph{every} admissible feedback, on the grounds that the stationary density
+\[
+p(w)\;\propto\;\Sigma^{-2}(w)\,\exp\Bigl\{-\!\int_0^w\!\eta(s)\,ds\Bigr\},
+\qquad w=\log(M/W),\ \ \theta=-\log(1-d),
+\]
+has local decay rate $\eta(u(w))\le\eta^\ast$. That argument controls the
+\emph{exponent} but not the \emph{prefactor}: $\Sigma^{-2}$ also depends on the
+control, and raising volatility lowers the density (the process crosses fast
+regions quickly). The two effects oppose each other, so only the true optimum
+settles the question. We therefore solve the ergodic control problem whose value
+is by construction the minimum attainable stationary breach probability:
+\begin{equation}\label{eq:erg}
+\min_{u\in[0,u_{\max}]}\Bigl\{-g(u)V'(w)+\tfrac12\Sigma^2(u)V''(w)\Bigr\}
++\mathbf 1\{w>\theta\}=\lambda,\qquad V'(0)=V'(w_{\max})=0 .
+\end{equation}
+
+\emph{Solver validation.} Collapsing the control set to a single $u$ must return
+$e^{-\eta(u)\theta}$ exactly. At $v=0.0625$ the solver gives, for
+$u=0,\,0.02,\,0.06,\,0.12$: $0.247141/0.272639/0.398612/0.578789$ against the
+closed forms $0.247174/0.272540/0.398384/0.579281$. The ergodic value $\lambda$
+and the independently computed $\sum_i p_i f_i$ agree to machine precision.
+
+\section{The claim is false as stated}
+\begin{table}[h]\centering\small
+\caption{Minimum stationary $P(D>d)$, $d=15\%$. ``Constant'' is
+$e^{-\eta^\ast\theta}$; ``monotone'' restricts the feedback to be non-increasing
+in drawdown; ``unrestricted'' solves \eqref{eq:erg} over all feedbacks; the last
+column is the proved bound of Theorem \ref{thm:rate}.}\label{tab:verify}
+\begin{tabular}{rrrrrr}\toprule
+$1-x$&$\eta^\ast$&constant&monotone&unrestricted&proved bound\\\midrule
+10\%&23.010&0.02377&0.02396&0.00432&0.00008\\
+20\%&11.005&0.16721&0.16734&0.06124&0.00503\\
+25\%&8.604&0.24701&0.24715&0.11285&0.01460\\
+30\%&7.003&0.32040&0.32056&0.17361&0.03224\\
+40\%&5.003&0.44352&0.44283&0.30353&0.09736\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{An unrestricted feedback beats $e^{-\eta^\ast\theta}$ by roughly a factor
+of two} ($0.113$ against $0.247$ at a $25\%$ private-markets share). The
+minimiser is bang-bang and is the same pathology as Lemma \ref{lem:convex}:
+\[
+u^{\rm erg}(w)=0\ \ \text{for }w<\theta,\qquad u^{\rm erg}(w)=u_{\max}\ \
+\text{for }w>\theta,
+\]
+stable under mesh refinement ($\lambda=0.11337/0.11306/0.11291$ at
+$n=4001/8001/16001$). Economically it says: \emph{once you have breached the
+mandate, take maximum risk, because you will then spend less time in breach.} It
+minimises the \emph{duration} of the breach by maximising its \emph{depth}.
+The Part II statement must therefore be retracted in its unrestricted form.
+
+\section{What is true instead}
+\begin{theorem}[Decay rate, proved]\label{thm:rate}
+Let $\eta^\ast=\sup_u\eta(u)$, $\eta_{\min}=\inf_u\eta(u)>0$ and
+$\Sigma^2_{\max}=\sup_u\Sigma^2(u)$. Then for every Markov feedback
+\[
+\mathbb P(w>\theta)\;\ge\;C\,e^{-\eta^\ast\theta},\qquad
+C=\frac{v^2}{\Sigma^2_{\max}}\cdot\frac{\eta_{\min}}{\eta^\ast},
+\]
+so no policy achieves a tail decay rate faster than $\eta^\ast$.
+\end{theorem}
+\begin{proof}
+$I(w)=\int_0^w\eta\le\eta^\ast w$ and $I(w)\ge\eta_{\min}w$. With
+$\Sigma^{-2}\in[\Sigma_{\max}^{-2},v^{-2}]$,
+$\int_\theta^\infty\Sigma^{-2}e^{-I}\ge\Sigma_{\max}^{-2}e^{-\eta^\ast\theta}/\eta^\ast$
+and $\int_0^\infty\Sigma^{-2}e^{-I}\le v^{-2}/\eta_{\min}$; divide.
+\end{proof}
+The constant is loose (Table \ref{tab:verify}, last column) but the rate
+statement is exactly what survives, and it is consistent with the bang-bang
+minimiser, whose tail decays at $\eta(u_{\max})=3.36<\eta^\ast=8.60$.
+
+\begin{proposition}[Ceiling on the admissible class]\label{prop:mono}
+Among feedbacks that are non-increasing in drawdown --- the class to which every
+drawdown mandate, and every rule in the Grossman--Zhou, CPPI, fractional-Kelly
+and DDR families, belongs --- the minimum is attained by the constant control
+$u^\ast$ and equals $(1-d)^{\eta^\ast}$.
+\end{proposition}
+Argument: the pointwise improvement direction in \eqref{eq:erg} is everywhere
+toward \emph{increasing} $u$ in $w$; the isotonic projection onto non-increasing
+functions therefore collapses to a constant, and among constants the stationary
+law is exactly $\mathrm{Exp}(\eta(u))$, minimised at $\eta^\ast$. Verified by
+projected policy iteration to four decimals across Table \ref{tab:verify}
+(the $+0.0001$ excess is discretisation). This is an argument plus numerical
+verification, not yet a proof.
+
+\paragraph{Consequence for Part II.} Every number in
+\S\ref{sec:open}--Table \ref{tab:eta} and the allocation ceiling
+\eqref{eq:ceiling} were computed from $\eta^\ast$ and therefore stand
+\emph{verbatim}, but their scope must be restated: they are ceilings over
+drawdown-monotone policies, not over all admissible controls. The headline
+$(1-x)_{\max}=12.36\%$ at $d=15\%,\varepsilon=5\%$ is unchanged.
+
+\paragraph{And a new result.} The gap between the monotone and unrestricted
+columns is a statement about \emph{mandate design}: a mandate written on the
+\emph{frequency} of breach is gameable by taking risk while in breach. Repeating
+\eqref{eq:erg} with the depth-weighted objective $\mathbb E[(D-d)^+]$ removes
+most of the gap (optimum $0.02105$ against the constant-rule $0.02871$ at a
+$25\%$ share, a $27\%$ improvement rather than $54\%$) and pushes the bang-bang
+region out beyond $3\theta$. \textbf{Depth-weighted mandates are close to
+non-gameable; frequency mandates are not.}
+
+\section{Relation to Angoshtari--Bayraktar--Young}
+The nearest prior result is the closed-form minimum lifetime drawdown
+probability of Angoshtari, Bayraktar and Young (\emph{IME} 69, 2016;
+\emph{Stochastics} 88(6), 2016), a power law whose exponent increases in
+$\delta=\tfrac12 S^2$. Their investor holds one risky and one riskless asset and
+can always de-risk to a ``safe level''; what makes their exponent finite is a
+\emph{consumption} drain. Our framework reproduces exactly that structure. Put
+$v=0$ and add a proportional spending rate $\kappa$:
+\[
+\eta(u)=\frac{2(uS-\tfrac12u^2-\kappa)}{u^2}
+\ \Longrightarrow\ u^\ast=\frac{2\kappa}{S},\qquad
+\boxed{\ \eta^\ast=\frac{S^2}{2\kappa}-1=\frac{\delta}{\kappa}-1\ }
+\]
+confirmed numerically to every printed digit at $\kappa=0.5,1,2,4\%$
+($\eta^\ast=8.7656,\,3.8828,\,1.4414,\,0.2207$; $u^\ast=2\kappa/S$ exactly).
+
+So both results have the form $\eta^\ast=(\text{capacity})/(\text{drain})-1$.
+\textbf{The difference is the drain.} In Angoshtari--Bayraktar--Young it is
+spending, which the investor chooses and could in principle cut; the safe level
+exists. Here it is the volatility $v$ of a sleeve that cannot be sold; there is
+no safe level, $\eta^\ast$ is bounded for every $v>0$, and the mandate is
+breached almost surely. That is the precise sense in which
+Theorem \ref{thm:ctrl} is not their theorem.
+
+\section{Status after verification}
+\begin{itemize}\itemsep2pt
+\item[$\checkmark$] Theorem \ref{thm:ctrl} (loss of controllability): proved,
+untouched.
+\item[$\checkmark$] Proposition \ref{prop:eta} ($P(D>d)=(1-d)^\eta$ for constant
+controls): exact, Monte-Carlo confirmed.
+\item[$\checkmark$] Theorem \ref{thm:rate} (decay rate over all feedbacks):
+proved here, with an explicit though loose constant.
+\item[$\sim$] Proposition \ref{prop:mono} (ceiling on the monotone class):
+argument plus four-digit numerical verification; a full isotonic-projection
+proof is the remaining gap.
+\item[$\times$] The Part II claim of a ceiling over \emph{all} feedbacks:
+\textbf{false}, retracted, and replaced by the two statements above.
+\item[$\checkmark$] Angoshtari--Bayraktar--Young correspondence: exact, and it
+sharpens rather than threatens the contribution.
+\item[$\checkmark$] Allocation ceiling \eqref{eq:ceiling} and the smoothing wedge
+$(1+a)/(1-a)$: numerically unchanged; scope restated.
+\end{itemize}
+
+
+\part*{Part IV. The coupled two-dimensional problem}
+
+\section{What was attempted and what was found}
+Parts II and III treat the liquid share $x$ as frozen and validate the reduction
+by simulation. This part attacks the full coupled problem in $(w,x)$ with the
+cross-derivative term. The main finding is structural and was not anticipated.
+
+\begin{proposition}[Near-degeneracy]\label{prop:degen}
+At $u=0$ the liquid book is pure cash, so both the total portfolio and the liquid
+share are driven by the single Brownian motion of the private sleeve:
+\[
+\mathrm{noise}(dw)=-v\,dB_Y,\qquad \mathrm{noise}(dx)=-xv\,dB_Y
+\quad\Longrightarrow\quad \mathrm{corr}(dw,dx)=1 .
+\]
+The diffusion matrix is exactly rank one. Away from $u=0$ the correlation stays
+above $0.98$ over the whole region where the optimal control lives
+($|{\rm corr}|=0.994$ at $u=0.05u_{\max}$, $0.925$ at $0.2u_{\max}$, $x=0.75$).
+\end{proposition}
+This is not a modelling artefact: it says the coupled system is \emph{effectively
+one-dimensional in its diffusion}, and that genuine two-dimensionality enters
+only through the capital-call jumps. It also destroys the obvious numerical
+scheme. A Kushner--Dupuis chain in $(w,x)$ needs $A_{ww}=A_{xx}$, i.e. an aspect
+ratio $h_x/h_w=x$, which varies across the domain; measured on a $241\times161$
+grid, $80\%$ of nodes violate diagonal dominance with up to $78\%$ of the
+cross-covariance truncated. The scheme is unusable.
+
+\section{The coordinate that repairs it}
+Take $\xi=\log x$. Since $dx=x\,dw$ in the degenerate component, $d\xi=dw$ there,
+so the degenerate noise points along $(1,1)$ --- the grid diagonal --- for
+\emph{every} $x$. With $h_\xi=h_w$ it is represented exactly:
+$a_{ww}=a_{\xi\xi}=|a_{w\xi}|$ identically at $u=0$, and the numerically measured
+truncation is $0$ to machine precision.
+
+Splitting $dB_Y=\rho\,dB+\sqrt{1-\rho^2}\,dB'$ leaves two noise vectors,
+\[
+c_1=\bigl(-(u+\rho v),\ \tfrac{1-x}{x}u-\rho v\bigr),\qquad
+c_2=-v\sqrt{1-\rho^2}\,(1,1),
+\]
+of which $c_2$ is exactly diagonal and $c_1$ rotates from the diagonal (at $u=0$)
+to nearly horizontal (at $u=u_{\max}$). $c_1$ therefore needs a wide stencil. We
+decompose, in grid units,
+$A=\sum_k\beta_k\,d_kd_k^{\!\top}$ over sixteen primitive integer directions
+$|d|\le3$ by non-negative least squares. Non-negativity makes the chain monotone
+by construction and the residual measures the consistency error:
+\textbf{maximum relative residual $7.1\times10^{-3}$, mean
+$2.0\times10^{-4}$} over the whole state--control space, and \emph{exactly zero}
+at $u=0$, where a single direction $(1,1)$ carries the entire diffusion.
+
+\paragraph{A discretisation trap worth recording.} A capital call moves $\xi$ by
+$\approx c/x\approx0.005$, which is \emph{smaller than any practical mesh}. A
+nearest-node jump rule rounds it to zero and silently deletes the entire call
+process --- in a first run this drove the stationary share to the boundary
+$x\to1$ while every internal consistency check still passed at $10^{-17}$.
+Splitting the jump rate between the two bracketing nodes in proportion to the
+exact landing point fixes it and stays monotone.
+
+\section{Where it stands}
+With the above the scheme runs, is monotone, and satisfies the forward/adjoint
+identity $\lambda=\sum_i p_if_i$ to $10^{-16}$. Against a coupled Monte Carlo at
+a fixed policy it is still biased upward by a factor $1.5$--$1.9$, falling with
+mesh refinement. The cause is identified and is not a bug: first-order upwinding
+of the drift injects numerical diffusion $|b|h/2$, which inflates
+$\Sigma^2$ and hence deflates $\eta$; since $P\sim e^{-\eta\theta}$ with
+$\eta\approx20$, an $11\%$ variance inflation at $h=0.01$ predicts a factor
+$1.55$, matching what is observed. The standard anti-diffusion correction
+recovers most of it where the diffusion has full rank (factor $1.39\to1.15$ at
+$u=0.1u_{\max}$), but at $u=0$ the matrix is exactly rank one, its smallest
+eigenvalue is zero, and the positive-semidefiniteness safeguard blocks the
+correction entirely. \textbf{For a rank-one diffusion, first-order monotone
+schemes have irreducible numerical diffusion transverse to the degenerate
+direction.} Removing it requires a semi-Lagrangian scheme, which follows
+characteristics and has no transverse numerical diffusion --- a different scheme
+family and the natural next step.
+
+\section{The substantive answer does not wait for the scheme}
+The question Part IV was meant to settle --- does freezing $x$ distort the
+answer? --- is answered by simulation, which is unbiased here and independently
+validated. At the base calibration the coupled Monte Carlo gives
+$\mathbb E[(D-d)^+]=0.00298$ against $0.00177$ from the frozen-$x$ formula at the
+realised mean share $\bar x=0.888$, a factor of $1.69$; Part II's coupled
+simulation gave $1.36$ on a different calibration. Both point the same way and
+for the same reason: $P$ is convex in the private-markets share, so evaluating at
+the mean understates the risk. \textbf{The frozen-$x$ closed form is a lower bound
+on risk, by a factor of roughly $1.4$--$1.7$ in realistic calibrations.} Every
+allocation ceiling in Part II is therefore conservative in the right direction,
+and the $12.4\%$ headline is if anything generous.
+
+\section{Status}
+\begin{itemize}\itemsep2pt
+\item[$\checkmark$] Proposition \ref{prop:degen} (rank-one degeneracy): proved,
+and it is a result in its own right --- the coupled system is one-dimensional in
+its diffusion, and only the jumps make it genuinely two-dimensional.
+\item[$\checkmark$] Correct coordinates ($\xi=\log x$) and an exact
+representation of the degenerate direction.
+\item[$\checkmark$] Monotone wide-stencil discretisation with a measured
+consistency error of $0.7\%$ worst case, $0.02\%$ mean.
+\item[$\checkmark$] Sub-grid jump handling (and the failure mode it repairs).
+\item[$\times$] A converged solution of the coupled HJB: \textbf{not achieved}.
+First-order numerical diffusion in the degenerate direction leaves a factor
+$1.5$ bias; a semi-Lagrangian scheme is required.
+\item[$\checkmark$] The economic question the solve was for: settled by
+simulation --- frozen-$x$ understates risk by $1.4$--$1.7\times$, so Part II's
+conclusions stand and are conservative.
+\end{itemize}
+
+
+\part*{Part V. The monotone ceiling, proved}
+
+\section{Statement}
+Fix $v>0$, $\rho\ge0$, and the admissible set $u(w)\in[0,u_{\max}]$. Recall
+\[
+\Sigma^2(u)=u^2+2\rho uv+v^2,\qquad g(u)=uS+vS_Y-\tfrac12\Sigma^2(u),\qquad
+\eta(u)=\frac{2g(u)}{\Sigma^2(u)},
+\]
+and $\eta^\ast=\max_{u\in[0,u_{\max}]}\eta(u)$, attained at $u^\ast$.
+Call a feedback \emph{drawdown-monotone} if $w\mapsto u(w)$ is non-increasing:
+risk is cut, never added, as the drawdown deepens. Every rule in the
+Grossman--Zhou, CPPI, fractional-Kelly and DDR families is of this type, and so is
+any rule a drawdown mandate would sanction.
+
+\begin{theorem}[Monotone ceiling]\label{thm:mono}
+Let $u(\cdot)$ be measurable, drawdown-monotone, with $\eta(u(\infty))>0$. Then
+\[
+\mathbb P\bigl(D>d\bigr)\;=\;\mathbb P(w>\theta)\;\ge\;e^{-\eta^\ast\theta}=(1-d)^{\eta^\ast},
+\qquad\theta=-\log(1-d),
+\]
+with equality if and only if $u\equiv u^\ast$. The constant control $u^\ast$ is
+therefore the unique minimiser over the drawdown-monotone class, and
+$\eta^\ast(v)=A/v-1$ of Theorem \ref{thm:ceiling} is an exact ceiling on it.
+\end{theorem}
+
+\section{Proof}
+Write $\Sigma^2(w)$ for $\Sigma^2(u(w))$ and $\eta(w)$ for $\eta(u(w))$, and let
+\[
+I(w)=\int_0^w\eta(s)\,ds,\qquad E(w)=e^{-I(w)},\qquad \psi(w)=\Sigma^{-2}(w).
+\]
+Since $\Sigma^2\ge v^2>0$ the diffusion is uniformly non-degenerate, so $w$ is a
+regular one-dimensional diffusion on $[0,\infty)$ reflected at $0$. Its
+stationary law is characterised by zero flux,
+$-g\,p-\tfrac12(\Sigma^2p)'=0$; writing $\phi=\Sigma^2p$ gives
+$\phi'/\phi=-2g/\Sigma^2=-\eta$, hence
+\begin{equation}\label{eq:dens}
+p(w)\;\propto\;\psi(w)\,E(w).
+\end{equation}
+
+\begin{lemma}[Monotone likelihood ratio]\label{lem:mlr}
+Let $f,h\ge0$ be integrable on $[0,\infty)$ with $r=h/f$ non-decreasing. Then for
+every $\theta\ge0$
+\[
+\frac{\int_\theta^\infty h}{\int_0^\infty h}\;\ge\;\frac{\int_\theta^\infty f}{\int_0^\infty f},
+\]
+with equality iff $r$ is a.e. constant on $\{f>0\}$.
+\end{lemma}
+\begin{proof}
+After cancelling $\int_\theta^\infty h\int_\theta^\infty f$ from both sides, the
+claim is $\int_\theta^\infty h\int_0^\theta f\ \ge\ \int_\theta^\infty f\int_0^\theta h$,
+i.e.
+\[
+\iint_{\{w_2>\theta>w_1\}}\bigl[r(w_2)-r(w_1)\bigr]f(w_2)f(w_1)\,dw_2\,dw_1\;\ge\;0,
+\]
+which holds pointwise because $w_2>\theta>w_1$ and $r$ is non-decreasing.
+Equality forces $r(w_2)=r(w_1)$ for a.e. such pair.
+\end{proof}
+
+\paragraph{Step 1 (this is where monotonicity is used).}
+$\partial_u\Sigma^2=2(u+\rho v)>0$ for $u\ge0,\ \rho\ge0,\ v>0$, so $\Sigma^2$ is
+strictly increasing in $u$. If $u(\cdot)$ is non-increasing then $\Sigma^2(w)$ is
+non-increasing and therefore $\psi=\Sigma^{-2}$ is \emph{non-decreasing}. Apply
+Lemma \ref{lem:mlr} with $f=E$, $h=\psi E$, ratio $\psi$:
+\[
+\mathbb P(w>\theta)=\frac{\int_\theta^\infty\psi E}{\int_0^\infty\psi E}
+\;\ge\;\frac{\int_\theta^\infty E}{\int_0^\infty E}.
+\]
+
+\paragraph{Step 2 (no monotonicity needed).}
+Let $E^\ast(w)=e^{-\eta^\ast w}$. Then
+$E/E^\ast=\exp\bigl\{\int_0^w(\eta^\ast-\eta)\bigr\}$ is non-decreasing because
+$\eta(w)\le\eta^\ast$ by definition of $\eta^\ast$. Apply Lemma \ref{lem:mlr}
+with $f=E^\ast$, $h=E$:
+\[
+\frac{\int_\theta^\infty E}{\int_0^\infty E}\;\ge\;
+\frac{\int_\theta^\infty E^\ast}{\int_0^\infty E^\ast}=e^{-\eta^\ast\theta}.
+\]
+
+\paragraph{Equality.}
+Chaining the two steps gives the bound. Equality in Step 1 forces $\psi$
+constant, hence $u$ constant; equality in Step 2 forces $\eta\equiv\eta^\ast$.
+Together $u\equiv u^\ast$. \hfill$\blacksquare$
+
+\section{Why the bang-bang policy escapes, exactly}
+The proof localises the Part III counterexample precisely. Step 2 is universal:
+\emph{every} feedback, monotone or not, satisfies
+$\int_\theta^\infty E/\int_0^\infty E\ge e^{-\eta^\ast\theta}$. Only Step 1 can
+fail, and it fails exactly when $u$ increases with the drawdown: then $\Sigma^2$
+rises with $w$, $\psi=\Sigma^{-2}$ \emph{falls}, and the density
+\eqref{eq:dens} is tilted \emph{away} from the tail. Taking more risk while in
+breach does not make the breach less likely --- it makes the process cross the
+breach region faster, which lowers the time spent there while raising the depth.
+
+Numerically, on the base calibration ($v=0.0625$, $\eta^\ast=8.604$, ceiling
+$0.24701$), evaluating \eqref{eq:dens} by quadrature:
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrcc}\toprule
+feedback&$\mathbb P(w>\theta)$&$\int_\theta^\infty\!E/\!\int_0^\infty\!E$&Step 1&Step 2\\\midrule
+constant $u^\ast$ (minimiser)&0.24698&0.24698&$=$&$=$\\
+monotone: $u_{\max}\!\to\!0$ linearly&0.52113&0.28362&\checkmark&\checkmark\\
+monotone: $u_{\max}e^{-3w}$&0.58351&0.40474&\checkmark&\checkmark\\
+monotone: step down at $\theta$&0.78031&0.34971&\checkmark&\checkmark\\
+monotone: constant $u_{\max}$&0.57925&0.57925&\checkmark&\checkmark\\
+\emph{non}-monotone: $0\to u_{\max}$ at $\theta$&\bf 0.11286&0.45664&\bf fails&\checkmark\\
+\emph{non}-monotone: rising ramp&0.26733&0.54210&\bf fails&\checkmark\\\bottomrule
+\end{tabular}\end{table}
+
+Step 1 holds for every monotone rule and fails for both non-monotone rules, as
+the proof requires; Step 2 holds throughout. The bang-bang value $0.11286$
+reproduces the independent ergodic-control optimum $0.11285$ of Part III to five
+decimals, from a completely different computation.
+
+\section{Consequences}
+\begin{itemize}\itemsep2pt
+\item Proposition \ref{prop:mono} is upgraded to Theorem \ref{thm:mono}: proved,
+with uniqueness of the minimiser. The last ``argument plus numerics'' item in the
+paper is closed.
+\item The allocation ceiling \eqref{eq:ceiling}, the headline
+$(1-x)_{\max}=12.36\%$ and the smoothing wedge $(1+a)/(1-a)$ now rest on a
+theorem rather than on numerical evidence.
+\item The decomposition is itself the cleanest statement of the mandate-design
+point: the tail bound splits into a part that no policy can beat (Step 2) and a
+part that only a policy taking \emph{more} risk in breach can beat (Step 1).
+A mandate that forbids the latter --- as every real investment policy statement
+does --- makes $\eta^\ast$ binding.
+\end{itemize}
+
+\end{document}

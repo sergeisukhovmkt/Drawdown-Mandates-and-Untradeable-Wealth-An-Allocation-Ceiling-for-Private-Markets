@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or the accompanying paper, please cite it as below."
+title: "Drawdown-Constrained Growth under a Capital-Call Overlay: Mathematical and Computational Foundation"
+authors:
+  - family-names: Sukhov
+    given-names: Sergei
+    affiliation: Market Microstructure Research Lab (MMRL)
+    email: s.sukhov@mmrls.com
+    website: https://mmrls.com
+date-released: 2026-08-01
+license: MIT
+repository-code: "https://github.com/REPLACE_ME/folq"
+keywords:
+  - portfolio optimization
+  - drawdown control
+  - family office
+  - private equity
+  - Grossman-Zhou
+  - stochastic control
