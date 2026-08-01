@@ -40,7 +40,7 @@ plots = ["matplotlib>=3.7"]
 dev = ["pytest>=7.0"]
 
 [project.urls]
-Repository = "https://github.com/REPLACE_ME/folq"
+Repository = "https://github.com/sergeisukhovmkt/Drawdown-Mandates-and-Untradeable-Wealth-An-Allocation-Ceiling-for-Private-Markets"
 
 [tool.setuptools.packages.find]
 where = ["src"]

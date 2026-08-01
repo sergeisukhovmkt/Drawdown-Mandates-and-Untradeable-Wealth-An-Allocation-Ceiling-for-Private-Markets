@@ -5,9 +5,26 @@ what happens to a Grossman–Zhou drawdown mandate when part of the book is
 untradeable private-market capital that makes stochastic demands on the liquid
 sleeve.
 
-The full derivation, proofs, and validation live in
-[`paper/foundation.pdf`](paper/foundation.pdf) (24 pp.). This repository is the
-code that produces every number and figure in it.
+This is the companion repository to
+
+> Sukhov, S. (2026). *Drawdown Mandates and Untradeable Wealth: An Allocation
+> Ceiling for Private Markets.* Submitted to *Quantitative Finance.*
+
+The submission manuscript is [`paper/manuscript.pdf`](paper/manuscript.pdf)
+([source](paper/manuscript.tex)). It leads with the two-sleeve (total-wealth)
+formulation, since a capital call cancels in total wealth and the paper's
+results therefore do not depend on any high-water-mark accounting convention.
+
+[`paper/supplementary/foundation.pdf`](paper/supplementary/foundation.pdf) is a
+longer set of working notes (24 pp.) covering the same material in the order it
+was derived, including the one-dimensional (NAV-based) reduction as a
+standalone development, additional validation, and the record of the attempt
+at the fully coupled two-dimensional HJB solve. The manuscript is
+self-contained; the supplementary notes are for readers who want the full
+derivation history.
+
+This repository is the code that produces every number and figure in both
+documents.
 
 ## Headline results
 
@@ -57,7 +74,8 @@ src/folq/            the package
 
 scripts/             reproduction scripts (see below)
 tests/               fast pytest suite (seconds, not minutes)
-paper/               foundation.tex, foundation.pdf, figures/
+paper/               manuscript.tex, manuscript.pdf (the submission), figures/,
+                     supplementary/ (foundation.tex/.pdf -- working notes)
 results/             CSV output of every experiment cited in the paper
 docs/RUN_2D.md       how to push the Part IV solver further
 ```
