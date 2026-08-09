@@ -57,25 +57,32 @@ output are available at
 \noindent
 Institutional investors increasingly write maximum-drawdown mandates on
 portfolios that contain a large, untradeable private-markets sleeve. We show
-these two commitments are mathematically incompatible. In the
-Grossman--Zhou framework the mandate is enforceable because the investor can
-drive risky exposure to zero at the barrier; when part of the book cannot be
-sold, the diffusion coefficient of wealth has a strictly positive floor and the
-mandate is breached almost surely under \emph{every} admissible policy. We
+these commitments are mathematically incompatible: within the admissible class
+of long-only, bounded-leverage policies, none satisfies the mandate whenever the
+two sleeves are less than perfectly negatively correlated. In the Grossman--Zhou
+framework the mandate is enforceable because the investor can drive risky
+exposure to zero at the barrier; when part of the book cannot be sold, and
+cannot be hedged by the liquid sleeve, the diffusion coefficient of wealth has
+a strictly positive floor and the mandate is breached almost surely. We
 quantify the resulting second-best. Reparametrising the problem in terms of the
 controllable and uncontrollable volatility contributions $(u,v)$ yields an exact
 law $\Prob(D>d)=(1-d)^{\eta}$ and a ceiling on the attainable drawdown exponent
 that is exactly hyperbolic in the illiquid share, $\etast(v)=A/v-1$. We prove
 this ceiling is attained, uniquely, by a constant control over the class of
-\emph{drawdown-monotone} feedbacks --- the class to which every real investment
-policy statement belongs --- and we exhibit a non-monotone policy that beats it,
-which shows that mandates written on the \emph{frequency} of breach are
-gameable while depth-weighted mandates are close to non-gameable. Inverting the
-ceiling gives a closed-form maximum private-markets allocation. At standard
-parameters it is $12.4\%$ against reported allocations near $30\%$. Finally, we
-show that appraisal smoothing with Geltner inertia $a$ inflates the
-\emph{perceived} ceiling by exactly $(1+a)/(1-a)$, so that the observed
-over-allocation is the arithmetic consequence of using unsmoothed inputs.
+\emph{drawdown-monotone} feedbacks --- a broad class of economically natural
+rules that do not increase risk as the drawdown deepens, containing the
+Grossman--Zhou, CPPI, fractional-Kelly and constant-proportion families --- and
+we exhibit a non-monotone policy that beats it, which shows that mandates
+written on the \emph{frequency} of breach are gameable, while a depth-weighted
+mandate cuts the gain from that manipulation roughly in half. Inverting the
+ceiling gives a closed-form maximum private-markets allocation under a
+frozen-share approximation: $12.4\%$ at standard parameters, against reported
+allocations near $30\%$. A coupled-model diagnostic indicates the approximation
+is conservative, so the fully coupled ceiling is, if anything, lower. Finally,
+appraisal smoothing with Geltner inertia $a$ inflates the \emph{perceived}
+ceiling by exactly $(1+a)/(1-a)$; at standard calibration this is by itself
+sufficient to account for most of the gap between the theoretical ceiling and
+reported allocations, though other explanations are not ruled out.
 \end{abstract}
 
 \noindent\textbf{Keywords:} drawdown constraint; portfolio choice; illiquid
@@ -112,6 +119,21 @@ This paper asks what happens to the drawdown mandate under that constraint. The
 answer is that the mechanism which made it enforceable disappears, and the
 consequences are quantitative and sharp.
 
+Two scope conditions belong at the outset. The liquid position is long-only
+with bounded leverage throughout (Assumption~\ref{ass:main}); this is what
+prevents the investor from constructing an exact offset to the private sleeve.
+The correlation assumption is more delicate and worth separating. We impose
+$\rho\ge0$ in Assumption~\ref{ass:main}, and it is the empirically relevant
+regime once returns are unsmoothed \citep{CoutsGoncalvesRossi2024}. But the
+impossibility result does \emph{not} depend on it: completing the square gives
+$\inf_{u\ge0}\Sig(u)\ge v\sqrt{1-\rho^{2}}$, which is strictly positive for
+every $|\rho|<1$, so negative correlation lowers the volatility floor without
+removing it (Corollary~\ref{cor:anyrho}). Only perfect negative correlation
+restores an enforceable mandate. Where $\rho\ge0$ is genuinely used is the
+\emph{ceiling} results of Sections~\ref{sec:exponent}--\ref{sec:mono}, which
+rely on $\Sig^{2}$ being increasing in $u$; we flag that dependence again at the
+point of use.
+
 \paragraph{Contributions.}
 We work with total wealth $W=X+Y$, where $X$ is a liquid, continuously
 tradeable sleeve controlled at weight $\pi$ and $Y$ is an untradeable private
@@ -123,11 +145,12 @@ principal objection to modelling calls as shocks to wealth.
 \begin{enumerate}
 \item[(i)] \emph{Loss of controllability} (Theorem~\ref{thm:ctrl}). Writing
 $u$ for the controllable and $v$ for the uncontrollable contribution to the
-volatility of $\log W$, the diffusion coefficient satisfies $\Sig(u)\ge v>0$
-whenever the sleeves are non-negatively correlated. No admissible policy makes
-the barrier inaccessible, and the mandate is breached almost surely in finite
-time. This is the Grossman--Zhou guarantee failing, and it fails because of
-untradeability rather than because of jumps.
+volatility of $\log W$, the diffusion coefficient satisfies
+$\Sig(u)\ge v\sqrt{1-\rho^{2}}>0$ for every $|\rho|<1$, and $\Sig(u)\ge v$ under
+$\rho\ge0$. No admissible policy makes the barrier inaccessible, and the mandate
+is breached almost surely in finite time. This is the Grossman--Zhou guarantee
+failing, and it fails because of untradeability rather than because of jumps or
+of correlation.
 
 \item[(ii)] \emph{An exact ceiling} (Theorem~\ref{thm:ceiling}). For constant
 controls $\Prob(D>d)=(1-d)^{\eta}$ with $\eta = 2g(u)/\Sig^2(u)$, and the
@@ -149,9 +172,12 @@ deepening it. Depth-weighted mandates remove most of this gap.
 
 \item[(v)] \emph{An allocation ceiling and the smoothing wedge}
 (Section~\ref{sec:ceiling}). Inverting (ii) at a breach tolerance $\varepsilon$
-gives a closed-form maximum private-markets share. Under appraisal smoothing
-with Geltner inertia $a$, the \emph{perceived} ceiling exceeds the true one by
-exactly $(1+a)/(1-a)$, independently of $d$ and $\varepsilon$.
+gives a closed-form maximum private-markets share under the frozen-share
+approximation --- $12.4\%$ at standard parameters against reported allocations
+near $30\%$, and Section~\ref{sec:numerics} indicates the approximation errs
+conservatively. Under appraisal smoothing with Geltner inertia $a$, the
+\emph{perceived} ceiling exceeds the true one by exactly $(1+a)/(1-a)$,
+independently of $d$ and $\varepsilon$.
 \end{enumerate}
 
 \paragraph{Related literature.}
@@ -275,22 +301,41 @@ level in finite time almost surely; in particular
 $\Prob\bigl(D_t>d\ \text{for some }t<\infty\bigr)=1$ for every $d\in(0,1)$.
 \end{theorem}
 
-\begin{proof}[Proof sketch; details in Appendix~\ref{app:proofs}]
-$\Sig^2(u)-v^2=u^2+2\rho uv\ge0$ for $u\ge0$, $\rho\ge0$, with equality iff
-$u=0$. Hence $\log(M_t/W_t)$ is a reflected diffusion with volatility bounded
-below by $v$ and drift bounded above, which is recurrent on $[0,\infty)$; a
-uniformly non-degenerate reflected diffusion with bounded drift visits every
-level almost surely.
+\begin{proof}[Proof sketch; full argument in Appendix~\ref{app:proofs}]
+$\Sig^2(u)-v^2=u(u+2\rho v)\ge0$ for $u\ge0,\rho\ge0$, with equality iff $u=0$,
+so the volatility of $w=\log(M_t/W_t)$ is bounded below by $v$ and its drift is
+bounded. The appendix then shows in three steps that $w$ is a regular reflected
+diffusion on $[0,\infty)$; that it is either recurrent or transient to
+$+\infty$; and that in either case any finite level is attained almost surely
+--- in the recurrent case by regularity, in the transient case by path
+continuity.
 \end{proof}
+
+\begin{corollary}[The result does not rest on positive correlation]\label{cor:anyrho}
+Drop $\rho\ge0$ from Assumption~\ref{ass:main} and allow $\rho\in(-1,1)$. Then
+$\inf_{u\ge0}\Sig(u)\ge v\sqrt{1-\rho^{2}}>0$ and the conclusion of
+Theorem~\ref{thm:ctrl} is unchanged. Only at $\rho=-1$, where the private sleeve
+is perfectly hedgeable by the liquid one, does the volatility floor vanish and
+the Grossman--Zhou construction survive.
+\end{corollary}
+
+Negative correlation therefore lowers the floor without removing it: partial
+hedging buys a larger sustainable allocation, not an enforceable mandate. The
+assumption $\rho\ge0$ is retained in Assumption~\ref{ass:main} because it is
+needed for the \emph{ceiling} results --- specifically for the monotonicity of
+$\Sig^{2}$ in $u$ used in Step~1 of Theorem~\ref{thm:mono} --- and because it is
+the empirically relevant regime once returns are unsmoothed
+\citep{CoutsGoncalvesRossi2024}, not because the impossibility depends on it.
 
 The economic content is worth stating plainly. In the Grossman--Zhou problem the
 floor is inaccessible because the optimal exposure vanishes there. That escape
 hatch requires the investor to be able to reduce total risk to zero. If a fixed
 fraction of the book is untradeable, she cannot, and the barrier becomes
 attainable regardless of skill, leverage limits or the shape of the feedback
-rule. \textbf{A drawdown mandate stated as an almost-sure constraint is
-therefore vacuous for any investor holding an untradeable sleeve.} It must be
-restated probabilistically, which is what the rest of the paper does.
+rule. \textbf{Under Assumption~\ref{ass:main}, a drawdown mandate stated as an
+almost-sure constraint cannot be met by any admissible policy once the
+untradeable sleeve carries strictly positive volatility.} It must be restated
+probabilistically, which is what the rest of the paper does.
 
 \section{The drawdown exponent and its ceiling}\label{sec:exponent}
 
@@ -360,9 +405,12 @@ stationary density depends on the control through $\Sig^{-2}$ as well. This
 section settles the question.
 
 Call a feedback $u(\cdot)$ \emph{drawdown-monotone} if $w\mapsto u(w)$ is
-non-increasing: risk is cut, never added, as the drawdown deepens. Every rule in
-the Grossman--Zhou, CPPI, fractional-Kelly and constant-proportion families is
-of this type, and so is any rule an investment policy statement would sanction.
+non-increasing: risk is cut, never added, as the drawdown deepens. This is a broad class of economically
+natural feedbacks: it contains the Grossman--Zhou, CPPI, fractional-Kelly and
+constant-proportion families, and more generally any rule that de-risks
+monotonically as losses accumulate. It excludes rules that \emph{add} risk in
+drawdown --- an exclusion that Section~\ref{sec:gameable} shows is not
+vacuous.
 
 \begin{lemma}[Monotone likelihood ratio]\label{lem:mlr}
 Let $f,h\ge0$ be integrable on $[0,\infty)$ with $r=h/f$ non-decreasing. Then
@@ -461,8 +509,10 @@ rule, a $27\%$ improvement rather than $54\%$, and the bang-bang region is
 pushed beyond $3\theta$.
 \end{corollary}
 
-Depth-weighted mandates are therefore close to non-gameable; frequency mandates
-are not. Since $\E[(D-d)^{+}]$ is the drawdown analogue of the deviation measure
+At this calibration, then, moving from a frequency to a depth-weighted mandate
+cuts the gain available from adding risk in breach from $54\%$ to $27\%$: the
+incentive is substantially reduced, not eliminated. Since $\E[(D-d)^{+}]$ is
+the drawdown analogue of the deviation measure
 of \citet{ChekhlovUryasevZabarankin2005}, this is an argument for the CDaR-style
 formulation on incentive grounds independent of its tractability.
 
@@ -513,11 +563,37 @@ $\eta_{\rm req}=18.4$ and
 \[
 (1-x)_{\max}=12.4\% .
 \]
-Reported private-markets allocations are roughly $30\%$ \citep{UBS2024}. At a
-$25\%$ share the \emph{best attainable} breach probability is $24.7\%$
-(Table~\ref{tab:eta}), and attaining even that requires the liquid sleeve to run
-$\pi\approx1\%$ --- essentially all cash. The mandate and the allocation are not
-jointly feasible by a wide margin.
+This is the ceiling under the frozen-share approximation, in which the liquid
+share is treated as slowly varying relative to the drawdown;
+Section~\ref{sec:numerics} reports a coupled-model diagnostic indicating the
+approximation understates risk, so the fully coupled ceiling is, if anything,
+lower. Reported private-markets allocations are roughly $30\%$
+\citep{UBS2024}. At a $25\%$ share the \emph{best attainable} breach
+probability is $24.7\%$ (Table~\ref{tab:eta}), and attaining even that requires
+the liquid sleeve to run $\pi\approx1\%$ --- essentially all cash. On these
+parameters the mandate and the allocation are not jointly feasible by a wide
+margin.
+
+\paragraph{Sensitivity.} The figure $12.4\%$ is calibration-dependent, and the
+direction of its dependence follows from \eqref{eq:A}. Holding $\sigma_Y$
+fixed, $A$ is decreasing in $\rho$ and increasing in $S_Y$, so the ceiling
+inherits both: less correlated or higher-Sharpe private assets support a larger
+allocation. Halving the correlation to $\rho=0.25$ raises the ceiling to
+$13.1\%$ and $\rho=0$ gives $15.1\%$; conversely, for $\rho\ge S/(2S_Y)$ the
+constraint $u\ge0$ binds, $A=2S_Y$ and the ceiling is flat at $12.35\%$; the
+base calibration sits just below this kink ($\rho=0.5$ against $S/(2S_Y)=0.52$,
+giving $k=0.02$), which is why the ceiling is insensitive to $\rho$ above
+$0.5$ and sensitive below it. Raising the private-sleeve Sharpe ratio from
+$0.30$ to $0.40$ (via $\theta_Y$, holding $\sigma_Y$) lifts the ceiling to
+$16.5\%$; lowering it to $0.20$ pushes it to $8.7\%$. The ceiling is most
+sensitive to $\sigma_Y$, which enters both through $A$ and directly:
+$\sigma_Y=20\%$ gives $19.3\%$ and $\sigma_Y=30\%$ gives $8.7\%$. The ceiling
+does reach the reported $30\%$ for sufficiently favourable inputs, but only
+jointly: at $\rho=0$ and $\sigma_Y=20\%$ it requires $S_Y\approx0.54$, and at
+the base $\sigma_Y=25\%$ and $\rho=0.5$ it requires $S_Y\approx0.73$ --- in
+either case roughly double the private-sleeve Sharpe ratio assumed here. Whether
+such inputs are defensible after unsmoothing is the natural point of contention,
+and it is an empirical question this paper does not settle.
 
 \subsection{Why the industry lands where it does}
 
@@ -541,10 +617,17 @@ independently of $d$ and of $\varepsilon$.
 At $a=0.6$ the factor is exactly $4$; numerically we obtain $3.998$ across all
 sixteen $(d,\varepsilon)$ combinations examined, the residual being the small
 $k>0$ correction under the true inputs. An investor using appraisal-based
-volatility therefore believes the ceiling is near $49\%$ when it is $12.4\%$,
-and settles comfortably inside the perceived budget at $27$--$30\%$ --- more
-than twice the true one. \textbf{The observed over-allocation is the arithmetic
-consequence of $a\approx0.6$}, not a preference for risk.
+volatility therefore believes the ceiling is near $49\%$ when the model puts it
+at $12.4\%$, and an allocation of $27$--$30\%$ sits comfortably inside the
+perceived budget while exceeding the true one by more than a factor of two.
+\textbf{At standard calibration, appraisal smoothing alone is sufficient to
+account for most of the gap between the model ceiling and reported
+allocations.} This is a sufficiency statement within the model, not an
+identification of the cause of observed behaviour: illiquidity premia, jump and
+stale-pricing effects, breach tolerances $\varepsilon$ looser than the $5\%$
+assumed here, secondary-market frictions, and mandates that are simply not
+binding in practice would each move allocations in the same direction, and we
+do not attempt to separate them.
 
 \subsection{The procyclical squeeze}
 
@@ -595,11 +678,19 @@ cannot be sold: there is no safe level, $\etast$ is finite for every $v>0$, and
 by Theorem~\ref{thm:ctrl} the mandate fails almost surely. This is the precise
 sense in which the impossibility result is not a restatement of theirs.
 
-\section{Numerical validation}\label{sec:numerics}
+\section{Numerical validation and coupled-model diagnostics}\label{sec:numerics}
 
-Every claim above is checked in at least two independent ways; full details and
-convergence tables are in Appendix~\ref{app:numerics}, and replication code is
-available at the repository cited on the title page.
+This section separates two different kinds of evidence. Section~\ref{sub:valid}
+reports \emph{validation}: the closed forms of
+Sections~\ref{sec:exponent}--\ref{sec:mono} are confirmed against independent
+numerical schemes, and these are settled results.
+Section~\ref{sub:diag} reports a \emph{diagnostic}: a coupled simulation that
+bounds the error of the frozen-share approximation but does not itself deliver
+a converged coupled solution. Full details and convergence tables are in
+Appendix~\ref{app:numerics}; replication code is available at the repository
+cited on the title page.
+
+\subsection{Validation of the closed forms}\label{sub:valid}
 
 \paragraph{The exact law.} A Monte Carlo simulation of \eqref{eq:powerlaw} at
 $v>0$ converges to the closed form once the discrete-monitoring bias is
@@ -615,15 +706,25 @@ Theorem~\ref{thm:mono}, as the proof requires, and the bang-bang rule attains
 $0.11286$ --- matching the ergodic-control value $0.11285$ of
 Section~\ref{sec:gameable}, computed from an entirely different discretisation.
 
-\paragraph{The frozen-share approximation.} The results above treat the liquid
-share as slowly varying relative to the drawdown. A fully coupled simulation
-with stochastic calls, distributions and correlated sleeves gives
-$\E[(D-d)^{+}]=0.00298$ against $0.00177$ from the frozen-share formula
-evaluated at the realised mean share, a ratio of $1.69$; a second calibration
-gives $1.36$. Because $\Prob(D>d)$ is convex in the illiquid share, evaluating
-at the mean \emph{understates} risk. The closed forms of
-Sections~\ref{sec:exponent}--\ref{sec:ceiling} are therefore conservative: the
-true ceiling is, if anything, tighter than $12.4\%$.
+\subsection{Coupled-model diagnostic}\label{sub:diag}
+
+The results above treat the liquid share as slowly varying relative to the
+drawdown. To bound the error this introduces, we simulate the fully coupled
+system --- stochastic calls, distributions and correlated sleeves --- under the
+frozen-share optimal control. This gives $\E[(D-d)^{+}]=0.00298$ against
+$0.00177$ from the frozen-share formula evaluated at the realised mean share, a
+ratio of $1.69$; a second calibration gives $1.36$. Because $\Prob(D>d)$ is
+convex in the illiquid share, evaluating at the mean \emph{understates} risk,
+and the direction of the discrepancy is what convexity predicts.
+
+This is diagnostic evidence, not validation, and the distinction matters. The
+coupled two-dimensional problem has \emph{not} been solved to convergence
+(Appendix~\ref{app:numerics}), so these ratios bound the size of the
+frozen-share approximation error and fix its sign; they do not confirm the
+$12.4\%$ figure, and they are not a substitute for the coupled ceiling. What
+they support is the weaker and safer reading used throughout: the frozen-share
+ceiling errs on the permissive side, so a coupled solution would tighten it
+rather than relax it.
 
 \paragraph{A structural remark on the coupled problem.}
 Appendix~\ref{app:numerics} reports an attempt to solve the coupled
@@ -647,18 +748,24 @@ cannot be de-risked, the mechanism that makes the Grossman--Zhou floor
 inaccessible disappears and the mandate is breached almost surely. The
 second-best is governed by a single quantity, the drawdown exponent, whose
 attainable maximum is exactly hyperbolic in the illiquid share. Inverting it
-gives a closed-form allocation ceiling that is an order of magnitude simpler to
-apply than a full optimisation and that, at standard parameters, sits at
-$12.4\%$ against reported allocations near $30\%$. The gap is almost entirely
-explained by appraisal smoothing, which inflates the perceived ceiling by the
-exact factor $(1+a)/(1-a)$.
+gives a closed-form allocation ceiling that is far simpler to apply than a full
+optimisation and that, at standard parameters and under the frozen-share
+approximation, sits at $12.4\%$ against reported allocations near $30\%$; the
+coupled-model diagnostic of Section~\ref{sec:numerics} indicates this figure is
+if anything permissive. Appraisal smoothing is sufficient, on its own and at
+this calibration, to account for most of that gap, since it inflates the
+perceived ceiling by the exact factor $(1+a)/(1-a)$ --- though we do not claim
+it is the only mechanism at work.
 
 Three practical implications follow. Investment policy statements should state
-drawdown limits probabilistically, since the almost-sure form cannot be met.
+drawdown limits probabilistically, since under Assumption~\ref{ass:main} the
+almost-sure form cannot be met by any admissible policy.
 They should be written on breach \emph{depth} rather than \emph{frequency},
-since the frequency form rewards increasing risk while in breach. And the
-volatility input to any such calculation must be unsmoothed, since the entire
-observed over-allocation is attributable to using the reported series.
+since the frequency form rewards increasing risk while in breach --- though
+Section~\ref{sec:gameable} shows the depth form reduces rather than removes
+that incentive. And the volatility input to any such calculation should be
+unsmoothed, since using the reported series is by itself enough to move the
+implied ceiling by a factor of $(1+a)/(1-a)$.
 
 Several extensions remain open. The prefactor in Theorem~\ref{thm:mono} is
 sharp only on the monotone class; a converged solution of the coupled
@@ -673,16 +780,70 @@ accompany any application of \eqref{eq:ceiling}.
 
 \subsection*{Proof of Theorem~\ref{thm:ctrl}}
 By \eqref{eq:gSig}, $\Sig^2(u)-v^2=u(u+2\rho v)\ge0$ for $u\ge0$ and
-$\rho\ge0$, with equality iff $u=0$; hence $\Sig(u)\ge v>0$ uniformly in the
-control. Let $w_t=\log(M_t/W_t)\ge0$. Between increases of $M$, $w$ evolves as
-$dw=-g\,dt-\Sig\,dZ$ for a Brownian motion $Z$, and $w$ is instantaneously
-reflected at $0$. Since $u$ ranges over a compact set, $|g|$ is bounded by some
-$\bar g$ and $\Sig\in[v,\bar\Sig]$. A reflected It\^o diffusion on
-$[0,\infty)$ with bounded drift and volatility bounded away from zero has
-non-degenerate scale and speed measures, and its scale function is unbounded
-above; therefore $w$ is recurrent and $\sup_{t}w_t=\infty$ a.s. Thus for any
-$\theta=-\log(1-d)<\infty$ the level $\theta$ is reached in finite time a.s.
+$\rho\ge0$, with equality iff $u=0$; hence
+\begin{equation}\label{eq:volfloor}
+\Sig(u)\ge v>0\qquad\text{uniformly in the control.}
+\end{equation}
+Let $w_t=\log(M_t/W_t)\ge0$. Since $M$ is the running maximum of $W$, $w$ is
+the reflection at $0$ of the It\^o process $-\log(W_t/W_0)$, so between
+increases of $M$ it satisfies $dw=-g\,dt-\Sig\,dZ$ for a Brownian motion $Z$,
+with instantaneous reflection at $0$. The control set $[0,u_{\max}]$ is compact
+and $g,\Sig$ are continuous in $u$, so there exist $\bar g,\bar\Sig<\infty$
+with $|g|\le\bar g$ and $\Sig\in[v,\bar\Sig]$. Fix
+$\theta=-\log(1-d)\in(0,\infty)$. We argue in three steps.
+
+\emph{Step (i): $w$ is a regular diffusion on $[0,\infty)$.}
+By \eqref{eq:volfloor} the diffusion coefficient is bounded away from zero and
+the drift is bounded, so on every compact subinterval of $[0,\infty)$ the scale
+density $s'(y)=\exp\bigl\{\int_{0}^{y}2g/\Sig^{2}\bigr\}$ and the speed density
+$m'(y)=2/\bigl(\Sig^{2}(y)s'(y)\bigr)$ are well defined, strictly positive,
+bounded and bounded away from zero. Hence $s$ is a strictly increasing
+homeomorphism of $[0,\infty)$ onto $[0,s(\infty))$ and $m$ is locally finite,
+which is precisely the condition for $w$ to be a \emph{regular} diffusion in
+the sense of \citet[Ch.~15]{KarlinTaylor1981}: from any $y_1$, every $y_2$ in
+the interior is reached with positive probability,
+$\Prob_{y_1}(T_{y_2}<\infty)>0$. Note that no sign condition on $g$ is used
+here.
+
+\emph{Step (ii): either $w$ is recurrent, or $w_t\to\infty$.}
+For a regular one-dimensional diffusion on $[0,\infty)$ with $0$ instantaneously
+reflecting, exactly one of the following holds
+\citep[Ch.~15, \S3]{KarlinTaylor1981}: if $s(\infty)=\infty$ the process is
+recurrent, returns to $0$ at arbitrarily large times a.s., and hits every point
+of $[0,\infty)$ a.s.; if $s(\infty)<\infty$ the process is transient with
+$w_t\to\infty$ a.s. Both cases are possible here, since $\eta=2g/\Sig^{2}$ is
+not sign-restricted --- a portfolio with $g<0$ falls into the second case ---
+and the argument does not need to determine which obtains.
+
+\emph{Step (iii): $\theta$ is hit a.s.\ in either case.}
+If $w$ is recurrent, the level $\theta<\infty$ is in the interior of the state
+space and is therefore hit a.s.\ by Step~(ii). If instead $w_t\to\infty$ a.s.,
+then since $w$ has continuous sample paths and $w_0=0<\theta$, the intermediate
+value theorem applied pathwise gives a finite time at which $w$ equals $\theta$.
+In both cases $\Prob\bigl(\sup_{t}w_t>\theta\bigr)=1$, and since
+$\{D_t>d\}=\{w_t>\theta\}$ the mandate is breached in finite time almost surely.
 \hfill$\square$
+
+\subsection*{Proof of Corollary~\ref{cor:anyrho}}
+Completing the square,
+$\Sig^{2}(u)=(u+\rho v)^{2}+v^{2}(1-\rho^{2})$, so
+$\inf_{u\in\R}\Sig^{2}=v^{2}(1-\rho^{2})$, attained at $u=-\rho v$. Under the
+long-only constraint the relevant infimum is over $u\ge0$:
+\[
+\inf_{u\ge0}\Sig^{2}(u)=
+\begin{cases}
+v^{2}, & \rho\ge0\ \ (\text{minimiser }u=-\rho v\le0\text{ is infeasible}),\\
+v^{2}(1-\rho^{2}), & \rho<0\ \ (\text{minimiser }u=-\rho v>0\text{ is feasible}),
+\end{cases}
+\]
+assuming $-\rho v\le u_{\max}$ in the second case; otherwise the infimum is
+$\Sig^{2}(u_{\max})$, which is larger. In every case
+$\inf_{u\ge0}\Sig(u)\ge v\sqrt{1-\rho^{2}}>0$ for $|\rho|<1$, so
+\eqref{eq:volfloor} holds with $v$ replaced by $v\sqrt{1-\rho^{2}}$ and the
+three steps of the proof of Theorem~\ref{thm:ctrl} apply verbatim. At
+$\rho=-1$ the bound degenerates: $\Sig^{2}(u)=(u-v)^{2}$ vanishes at $u=v$, the
+private sleeve is perfectly hedgeable by the liquid one, and the
+Grossman--Zhou construction is restored. \hfill$\square$
 
 \subsection*{Proof of Proposition~\ref{prop:eta}}
 For constant $u$, \eqref{eq:dW} gives
@@ -923,6 +1084,10 @@ Capital commitment. \emph{Journal of Finance}, 79(5), pp.3407--3457.
 Grossman, S.J. and Zhou, Z., 1993.
 Optimal investment strategies for controlling drawdowns.
 \emph{Mathematical Finance}, 3(3), pp.241--276.
+
+\bibitem[Karlin and Taylor(1981)]{KarlinTaylor1981}
+Karlin, S. and Taylor, H.M., 1981.
+\emph{A Second Course in Stochastic Processes}. New York: Academic Press.
 
 \bibitem[Kushner and Dupuis(2001)]{KushnerDupuis2001}
 Kushner, H.J. and Dupuis, P., 2001.
