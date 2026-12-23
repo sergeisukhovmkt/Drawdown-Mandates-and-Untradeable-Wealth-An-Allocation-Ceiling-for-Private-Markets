@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code or the accompanying paper, please cite it as below."
-title: "Drawdown-Constrained Growth under a Capital-Call Overlay: Mathematical and Computational Foundation"
+title: "Drawdown Mandates and Untradeable Wealth: An Allocation Ceiling for Private Markets"
+doi: 10.2139/ssrn.7255538
 authors:
   - family-names: Sukhov
     given-names: Sergei

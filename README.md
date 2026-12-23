@@ -1,4 +1,6 @@
-# folq — Drawdown-Constrained Growth under a Capital-Call Overlay
+# Drawdown Mandates and Untradeable Wealth: An Allocation Ceiling for Private Markets
+
+Python package: `folq` (drawdown-constrained growth under a capital-call overlay).
 
 Mathematical and computational foundation for a family-office portfolio model:
 what happens to a Grossman–Zhou drawdown mandate when part of the book is
@@ -8,9 +10,10 @@ sleeve.
 This is the companion repository to
 
 > Sukhov, S. (2026). *Drawdown Mandates and Untradeable Wealth: An Allocation
-> Ceiling for Private Markets.* Submitted to *Quantitative Finance.*
+> Ceiling for Private Markets.* Working paper, under review.
+> SSRN: [10.2139/ssrn.7255538](https://doi.org/10.2139/ssrn.7255538)
 
-The submission manuscript is [`paper/manuscript.pdf`](paper/manuscript.pdf)
+The manuscript is [`paper/manuscript.pdf`](paper/manuscript.pdf)
 ([source](paper/manuscript.tex)). It leads with the two-sleeve (total-wealth)
 formulation, since a capital call cancels in total wealth and the paper's
 results therefore do not depend on any high-water-mark accounting convention.
